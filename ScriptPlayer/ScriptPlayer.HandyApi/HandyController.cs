@@ -150,25 +150,32 @@ namespace ScriptPlayer.HandyApi
 
         private async void Continue<T>(Task<Response<T>> call, Action<T> onSuccess = null, Action<DeviceError> onFailure = null) where T : class
         {
-            Response<T> response = await call;
-
-            if (response.Error != null)
+            try
             {
-                string error = $"Handy Error\r\n" +
-                    $"Code = {response.Error.Code}\r\n" +
-                    $"Name = {response.Error.Name}\r\n" +
-                    $"Message = {response.Error.Message}\r\n" +
-                    $"Connected = {response.Error.Connected}";
+                Response<T> response = await call;
 
-                Debug.WriteLine(error);
+                if (response.Error != null)
+                {
+                    string error = $"Handy Error\r\n" +
+                        $"Code = {response.Error.Code}\r\n" +
+                        $"Name = {response.Error.Name}\r\n" +
+                        $"Message = {response.Error.Message}\r\n" +
+                        $"Connected = {response.Error.Connected}";
 
-                if (response.Error.Connected == false)
-                    OnHandyDisconnected();
+                    Debug.WriteLine(error);
 
-                onFailure?.Invoke(response.Error);
+                    if (response.Error.Connected == false)
+                        OnHandyDisconnected();
+
+                    onFailure?.Invoke(response.Error);
+                }
+                else
+                    onSuccess?.Invoke(response.Result);
             }
-            else
-                onSuccess?.Invoke(response.Result);
+            catch(Exception e)
+            {
+                onFailure?.Invoke(new DeviceError() { Code = 0, Connected = Connected, Message = e.Message, Name = "Uncought Error" });
+            }
         }
 
         private void Enqueue(string command, Task apiCall)

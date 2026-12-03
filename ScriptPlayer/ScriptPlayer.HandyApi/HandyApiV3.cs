@@ -251,7 +251,21 @@ namespace ScriptPlayer.HandyApi
             }
 
             if (responseMessage.StatusCode != HttpStatusCode.OK)
+            {
+                try
+                {
+                    string responseError = await responseMessage.Content.ReadAsStringAsync();
+
+                    Response<T> error = JsonConvert.DeserializeObject<Response<T>>(responseError);
+                    if (error?.Error != null)
+                        return error;
+                }
+                catch { 
+                    
+                }
+
                 throw new Exception("HTTP Status <> 200 OK");
+            }
 
             string responseContent = await responseMessage.Content.ReadAsStringAsync();
             
